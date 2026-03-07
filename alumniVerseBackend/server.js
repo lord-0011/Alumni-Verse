@@ -37,17 +37,21 @@ if (process.env.NODE_ENV === 'production') {
 // 3. Create an HTTP server from the Express app
 const server = http.createServer(app);
 
+// Allowed origins: local dev frontend + production frontend
+const FRONTEND_URL = (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/$/, '');
+const allowedOrigins = [FRONTEND_URL, "https://alumni-verse-frontend.vercel.app"];
+
 // 4. Attach Socket.IO to the HTTP server
 const io = new Server(server, {
   cors: {
-    origin: ["http://localhost:5173", "https://alumni-verse-frontend.vercel.app"], // Your frontend URL
+    origin: allowedOrigins,
     methods: ["GET", "POST"]
   }
 });
 
 // Enable CORS for Express with credentials support (required for OAuth)
 app.use(cors({
-  origin: ["http://localhost:5173", "https://alumni-verse-frontend.vercel.app"],
+  origin: allowedOrigins,
   credentials: true, // Allow cookies to be sent with requests
   methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
   allowedHeaders: ["Content-Type", "Authorization"]
